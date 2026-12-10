@@ -21,7 +21,8 @@ config.font_size = 12.0
 -- Crisper text on non-Retina screens: subpixel rendering, like iTerm's sharp look
 config.freetype_render_target = 'HorizontalLcd'
 
--- Theme follows macOS light/dark mode (System Settings > Appearance > Auto)
+-- Theme follows the system light/dark mode (macOS Appearance, or the Linux
+-- desktop setting via the XDG portal; defaults to light if it can't be read)
 local dark = wezterm.gui.get_appearance():find('Dark') ~= nil
 
 -- Same colors as the iTerm Default profile
