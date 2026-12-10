@@ -1,0 +1,165 @@
+-- Universal WezTerm config for macOS and Linux
+local wezterm = require 'wezterm'
+local act = wezterm.action
+local config = wezterm.config_builder()
+
+local is_mac = wezterm.target_triple:find('darwin') ~= nil
+
+-- Main modifier: Cmd on macOS, Ctrl+Shift on Linux
+-- (Super on Linux is taken by the desktop, plain Ctrl by the shell)
+local mod = is_mac and 'CMD' or 'CTRL|SHIFT'
+
+-- Font: Ubuntu Sans Mono, with fallbacks if a machine does not have it
+config.font = wezterm.font_with_fallback {
+  'JetBrains Mono',
+  'Ubuntu Sans Mono',
+  'Ubuntu Mono',
+  'DejaVu Sans Mono',
+}
+config.font_size = 12.0
+
+-- Crisper text on non-Retina screens: subpixel rendering, like iTerm's sharp look
+config.freetype_render_target = 'HorizontalLcd'
+
+-- Theme follows macOS light/dark mode (System Settings > Appearance > Auto)
+local dark = wezterm.gui.get_appearance():find('Dark') ~= nil
+
+-- Same colors as the iTerm Default profile
+local light_colors = {
+  background = '#fafafa',
+  foreground = '#000000',
+  cursor_bg = '#101010',
+  cursor_fg = '#fafafa',
+  cursor_border = '#101010',
+  selection_bg = '#b4d5fe',
+  selection_fg = '#101010',
+  ansi = { '#14191e', '#b43c2a', '#00c200', '#c7c400', '#2744c7', '#c040be', '#00c5c7', '#8a8a8a' },
+  -- White and bright white darkened so they stay readable on the light background
+  brights = { '#686868', '#dd7975', '#58e790', '#ece100', '#a7abf2', '#e17ee1', '#60fdff', '#6e6e6e' },
+}
+
+if dark then
+  config.color_scheme = 'Tokyo Night'
+else
+  config.colors = light_colors
+end
+
+config.keys = {
+  -- Switch tabs: Cmd+Left/Right on macOS, Ctrl+Shift+Left/Right on Linux
+  { key = 'LeftArrow', mods = mod, action = act.ActivateTabRelative(-1) },
+  { key = 'RightArrow', mods = mod, action = act.ActivateTabRelative(1) },
+}
+
+-- Copy the selection without its shared left margin (Claude Code indents its
+-- output, which would otherwise end up in pasted commands). The first line is
+-- left out of the margin check, since a selection often starts mid-line.
+local function selection_lines(window, pane)
+  local text = window:get_selection_text_for_pane(pane)
+  if text == '' then return nil end
+  local lines, min = {}, nil
+  for line in (text .. '\n'):gmatch('(.-)\n') do
+    table.insert(lines, line)
+    if #lines > 1 and line:find('%S') then
+      local n = #line:match('^ *')
+      if not min or n < min then min = n end
+    end
+  end
+  lines[1] = lines[1]:gsub('^ +', '')
+  if min and min > 0 then
+    for i = 2, #lines do lines[i] = lines[i]:sub(min + 1) end
+  end
+  return lines
+end
+
+local function copy_without_margin(window, pane)
+  local lines = selection_lines(window, pane)
+  if lines then window:copy_to_clipboard(table.concat(lines, '\n'), 'Clipboard') end
+end
+
+-- Join every selected line into one (for long commands Claude Code wrapped)
+local function copy_as_one_line(window, pane)
+  local lines = selection_lines(window, pane)
+  if not lines then return end
+  local parts = {}
+  for _, line in ipairs(lines) do
+    line = line:gsub('^%s+', ''):gsub('%s+$', '')
+    if line ~= '' then table.insert(parts, line) end
+  end
+  window:copy_to_clipboard(table.concat(parts, ' '), 'Clipboard')
+end
+
+-- Copy Mode like iTerm's Cmd+Shift+C (macOS only: on Linux Ctrl+Shift+C is copy,
+-- so use WezTerm's default Ctrl+Shift+X there)
+if is_mac then
+  -- Clear any old search pattern so copy mode does not reopen the last search
+  table.insert(config.keys, { key = 'C', mods = 'CMD|SHIFT',
+    action = act.Multiple { act.ActivateCopyMode, act.CopyMode 'ClearPattern' } })
+  -- Cmd+C copies the selection without the margin (see copy_without_margin).
+  -- Cmd+V paste is a WezTerm default on macOS.
+  table.insert(config.keys, { key = 'c', mods = 'CMD', action = wezterm.action_callback(copy_without_margin) })
+  -- Cmd++ zoom in on the Finnish layout (default is Cmd+=, a US-layout key)
+  table.insert(config.keys, { key = '+', mods = 'CMD', action = act.IncreaseFontSize })
+  -- Ctrl+- sends Ctrl+_ to the app (nano: Go To Line) instead of shrinking the
+  -- font; Cmd+- still shrinks it
+  table.insert(config.keys, { key = '-', mods = 'CTRL', action = act.SendString '\x1f' })
+end
+
+-- In copy mode, Cmd+Left/Right jump to start/end of the line (instead of
+-- switching tabs), so v + Cmd+Right selects the rest of the row
+local copy_mode = wezterm.gui.default_key_tables().copy_mode
+table.insert(copy_mode, { key = 'LeftArrow', mods = mod, action = act.CopyMode 'MoveToStartOfLineContent' })
+table.insert(copy_mode, { key = 'RightArrow', mods = mod, action = act.CopyMode 'MoveToEndOfLineContent' })
+-- Shift+Up/Down move 5 lines at a time (copy mode has no 5j-style counts)
+local five = function(dir)
+  local steps = {}
+  for _ = 1, 5 do table.insert(steps, act.CopyMode(dir)) end
+  return act.Multiple(steps)
+end
+table.insert(copy_mode, { key = 'DownArrow', mods = 'SHIFT', action = five 'MoveDown' })
+table.insert(copy_mode, { key = 'UpArrow', mods = 'SHIFT', action = five 'MoveUp' })
+-- Closing search (Cmd+F) or copy mode also clears the search pattern, so an old
+-- search does not reappear the next time copy mode opens
+local search_mode = wezterm.gui.default_key_tables().search_mode
+local close_keys = { ['Escape'] = true, ['mapped:\27'] = true, ['q'] = true, ['mapped:q'] = true,
+  ['mapped:c'] = 'CTRL', ['mapped:g'] = 'CTRL', ['c'] = 'CTRL', ['g'] = 'CTRL' }
+local clear_and_close = act.Multiple { act.CopyMode 'ClearPattern', act.CopyMode 'Close' }
+for _, tbl in ipairs { copy_mode, search_mode } do
+  for i, k in ipairs(tbl) do
+    local want = close_keys[k.key]
+    if want == true and (k.mods == 'NONE' or k.mods == nil) or (want and want == k.mods) then
+      tbl[i].action = clear_and_close
+    elseif tbl == copy_mode and (k.key == 'y' or k.key == 'mapped:y') then
+      -- y copies without the margin, then closes (inside the callback, so the
+      -- selection is read before copy mode closes)
+      tbl[i].action = wezterm.action_callback(function(window, pane)
+        copy_without_margin(window, pane)
+        window:perform_action(clear_and_close, pane)
+      end)
+    end
+  end
+end
+-- Shift+Y in copy mode copies the selection as one line, then closes
+table.insert(copy_mode, { key = 'Y', mods = 'SHIFT', action = wezterm.action_callback(function(window, pane)
+  copy_as_one_line(window, pane)
+  window:perform_action(clear_and_close, pane)
+end) })
+config.key_tables = { copy_mode = copy_mode, search_mode = search_mode }
+
+-- Plain clicks/drags go to apps that want the mouse (Claude Code selects its own
+-- text without the margin); hold Shift to select in tmux/vim.
+config.mouse_bindings = {
+  -- Cmd+click opens the link under the mouse (also in apps that grab the mouse)
+  { event = { Down = { streak = 1, button = 'Left' } }, mods = 'CMD', mouse_reporting = true,
+    action = act.Nop },
+  { event = { Up = { streak = 1, button = 'Left' } }, mods = 'CMD', mouse_reporting = true,
+    action = act.OpenLinkAtMouseCursor },
+}
+
+config.hyperlink_rules = wezterm.default_hyperlink_rules()
+
+-- Machine-specific settings (e.g. work link rules) live in ~/.wezterm.local.lua,
+-- outside this repo. It returns a function that gets the config.
+local ok, local_config = pcall(dofile, wezterm.home_dir .. '/.wezterm.local.lua')
+if ok and type(local_config) == 'function' then local_config(config) end
+
+return config
