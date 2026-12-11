@@ -46,6 +46,72 @@ else
   config.colors = light_colors
 end
 
+-- Tab bar: same font as the terminal (instead of the default Roboto), and
+-- wider tabs so longer titles fit
+config.window_frame = {
+  font = wezterm.font { family = 'JetBrains Mono', weight = 'Bold' },
+  font_size = 12.0,
+}
+config.tab_max_width = 40
+
+-- Host an ssh command connects to, from its arguments (skips options and
+-- their values, drops user@). Nil if the process is not ssh.
+local ssh_opts_with_value = 'BbcDEeFIiJLlmOoPpQRSWw'
+local function ssh_host(pane_id)
+  local pane = wezterm.mux.get_pane(pane_id)
+  local info = pane and pane:get_foreground_process_info()
+  if not info or not info.name:find('^ssh$') then return nil end
+  local i = 2
+  while i <= #info.argv do
+    local arg = info.argv[i]
+    if arg:sub(1, 1) == '-' then
+      -- "-p 2222" takes the next argument, "-p2222" does not
+      if #arg == 2 and ssh_opts_with_value:find(arg:sub(2, 2), 1, true) then i = i + 1 end
+    else
+      return arg:gsub('^.*@', '')
+    end
+    i = i + 1
+  end
+end
+
+-- WezTerm has no minimum tab width setting, so short titles are padded with
+-- spaces up to this many cells
+local tab_min_width = 20
+
+-- Tab title: "ssh: host" when the tab runs ssh, so the tab shows the server
+-- even if the remote shell never sets a title; otherwise the normal title
+-- Claude Code marks an idle session (waiting for input) with "✳", which macOS
+-- draws as a green emoji; show a green ball instead
+local idle_color = dark and '#9ece6a' or '#16a34a'
+
+wezterm.on('format-tab-title', function(tab, _, _, _, _, max_width)
+  local host = ssh_host(tab.active_pane.pane_id)
+  local title = host and ('ssh: ' .. host) or tab.active_pane.title
+  -- "✳" may come with an emoji variation selector (U+FE0F) after it. Lua
+  -- patterns work on bytes, so "?" can't make the 3-byte selector optional;
+  -- strip it with a plain find instead.
+  local rest = title:match('^✳%s*(.*)$')
+  if not rest and title:find('✳\u{FE0F}', 1, true) == 1 then
+    rest = title:sub(#'✳\u{FE0F}' + 1):gsub('^%s+', '')
+  end
+  local prefix = rest and '● ' or ''
+  title = rest or title
+  title = wezterm.truncate_right(title, max_width - 2 - wezterm.column_width(prefix))
+  local text = ' ' .. prefix .. title .. ' '
+  local pad = tab_min_width - wezterm.column_width(text)
+  local tail = title .. ' ' .. (pad > 0 and string.rep(' ', pad) or '')
+  if rest then
+    return {
+      { Text = ' ' },
+      { Foreground = { Color = idle_color } },
+      { Text = '●' },
+      'ResetAttributes',
+      { Text = ' ' .. tail },
+    }
+  end
+  return ' ' .. tail
+end)
+
 config.keys = {
   -- Switch tabs: Cmd+Left/Right on macOS, Ctrl+Shift+Left/Right on Linux
   { key = 'LeftArrow', mods = mod, action = act.ActivateTabRelative(-1) },
