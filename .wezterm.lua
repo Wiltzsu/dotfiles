@@ -44,6 +44,9 @@ if dark then
   config.color_scheme = 'Tokyo Night'
 else
   config.colors = light_colors
+  -- Bold text keeps its normal color instead of switching to the pale bright
+  -- one (e.g. the green user@host in server prompts)
+  config.bold_brightens_ansi_colors = 'No'
 end
 
 -- Tab bar: same font as the terminal (instead of the default Roboto), and
