@@ -50,6 +50,9 @@ config.keys = {
   -- Switch tabs: Cmd+Left/Right on macOS, Ctrl+Shift+Left/Right on Linux
   { key = 'LeftArrow', mods = mod, action = act.ActivateTabRelative(-1) },
   { key = 'RightArrow', mods = mod, action = act.ActivateTabRelative(1) },
+  -- Scroll the view one row: Cmd+Up/Down on macOS, Ctrl+Shift+Up/Down on Linux
+  { key = 'UpArrow', mods = mod, action = act.ScrollByLine(-1) },
+  { key = 'DownArrow', mods = mod, action = act.ScrollByLine(1) },
 }
 
 -- Copy the selection without its shared left margin (Claude Code indents its
