@@ -34,9 +34,9 @@ local light_colors = {
   cursor_border = '#101010',
   selection_bg = '#b4d5fe',
   selection_fg = '#101010',
-  ansi = { '#14191e', '#b43c2a', '#00c200', '#8a6000', '#2744c7', '#c040be', '#00c5c7', '#8a8a8a' },
-  -- White, bright white and both yellows darkened so they stay readable on the light background
-  brights = { '#686868', '#dd7975', '#58e790', '#9a6b00', '#a7abf2', '#e17ee1', '#60fdff', '#6e6e6e' },
+  ansi = { '#14191e', '#b43c2a', '#00c200', '#8a6000', '#2744c7', '#c040be', '#0069a8', '#8a8a8a' },
+  -- White, bright white, yellows and cyans darkened so they stay readable on the light background
+  brights = { '#686868', '#dd7975', '#58e790', '#9a6b00', '#a7abf2', '#e17ee1', '#0a6fb0', '#6e6e6e' },
 }
 
 if dark then
