@@ -136,6 +136,10 @@ config.keys = {
   -- Switch tabs: Cmd+Left/Right on macOS, Ctrl+Shift+Left/Right on Linux
   { key = 'LeftArrow', mods = mod, action = act.ActivateTabRelative(-1) },
   { key = 'RightArrow', mods = mod, action = act.ActivateTabRelative(1) },
+  -- Move the current tab left/right: Cmd+Shift+Left/Right on macOS,
+  -- Alt+Shift+Left/Right on Linux (WezTerm can't drag tabs with the mouse)
+  { key = 'LeftArrow', mods = mod .. '|SHIFT', action = act.MoveTabRelative(-1) },
+  { key = 'RightArrow', mods = mod .. '|SHIFT', action = act.MoveTabRelative(1) },
   -- Scroll the view one row: Cmd+Up/Down on macOS, Ctrl+Shift+Up/Down on Linux
   { key = 'UpArrow', mods = mod, action = act.ScrollByLine(-1) },
   { key = 'DownArrow', mods = mod, action = act.ScrollByLine(1) },
