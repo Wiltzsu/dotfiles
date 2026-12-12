@@ -22,6 +22,8 @@ end
 
 ## Highlights
 
+- Alt on Linux does what Cmd does on macOS (copy, paste, tabs, zoom, search),
+  so the shortcuts below are the same on both
 - Theme follows the system light/dark mode (Tokyo Night when dark)
 - Cmd+click opens links
 - Copy mode (Cmd+Shift+C): Cmd+Left/Right jump to line start/end, Shift+Up/Down move 5 lines,
