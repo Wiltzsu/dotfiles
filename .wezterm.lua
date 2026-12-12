@@ -5,9 +5,10 @@ local config = wezterm.config_builder()
 
 local is_mac = wezterm.target_triple:find('darwin') ~= nil
 
--- Main modifier: Cmd on macOS, Ctrl+Shift on Linux
--- (Super on Linux is taken by the desktop, plain Ctrl by the shell)
-local mod = is_mac and 'CMD' or 'CTRL|SHIFT'
+-- Main modifier: Cmd on macOS, Alt on Linux (the key in Cmd's place on a PC
+-- keyboard; Super is taken by the desktop, plain Ctrl by the shell). Alt combos
+-- bound below no longer reach the shell (e.g. Alt+F forward-word).
+local mod = is_mac and 'CMD' or 'ALT'
 
 -- Font: Ubuntu Sans Mono, with fallbacks if a machine does not have it
 config.font = wezterm.font_with_fallback {
@@ -115,6 +116,22 @@ wezterm.on('format-tab-title', function(tab, _, _, _, _, max_width)
   return ' ' .. tail
 end)
 
+-- Window title: same as WezTerm's default ("[3/4] title" with several tabs),
+-- but Claude Code's idle "✳" becomes "●". The title bar draws the "✳" as a
+-- large, cut-off emoji. The title is plain text, so the ball can't be colored.
+wezterm.on('format-window-title', function(tab, _, tabs)
+  local title = tab.active_pane.title
+  local rest = title:match('^✳%s*(.*)$')
+  if not rest and title:find('✳\u{FE0F}', 1, true) == 1 then
+    rest = title:sub(#'✳\u{FE0F}' + 1):gsub('^%s+', '')
+  end
+  if rest then title = '● ' .. rest end
+  if #tabs > 1 then
+    title = string.format('[%d/%d] %s', tab.tab_index + 1, #tabs, title)
+  end
+  return title
+end)
+
 config.keys = {
   -- Switch tabs: Cmd+Left/Right on macOS, Ctrl+Shift+Left/Right on Linux
   { key = 'LeftArrow', mods = mod, action = act.ActivateTabRelative(-1) },
@@ -162,20 +179,33 @@ local function copy_as_one_line(window, pane)
   window:copy_to_clipboard(table.concat(parts, ' '), 'Clipboard')
 end
 
--- Copy Mode like iTerm's Cmd+Shift+C (macOS only: on Linux Ctrl+Shift+C is copy,
--- so use WezTerm's default Ctrl+Shift+X there)
-if is_mac then
-  -- Clear any old search pattern so copy mode does not reopen the last search
-  table.insert(config.keys, { key = 'C', mods = 'CMD|SHIFT',
-    action = act.Multiple { act.ActivateCopyMode, act.CopyMode 'ClearPattern' } })
-  -- Cmd+C copies the selection without the margin (see copy_without_margin).
-  -- Cmd+V paste is a WezTerm default on macOS.
-  table.insert(config.keys, { key = 'c', mods = 'CMD', action = wezterm.action_callback(copy_without_margin) })
-  -- Cmd++ zoom in on the Finnish layout (default is Cmd+=, a US-layout key)
-  table.insert(config.keys, { key = '+', mods = 'CMD', action = act.IncreaseFontSize })
-  -- Ctrl+- sends Ctrl+_ to the app (nano: Go To Line) instead of shrinking the
-  -- font; Cmd+- still shrinks it
-  table.insert(config.keys, { key = '-', mods = 'CTRL', action = act.SendString '\x1f' })
+-- Copy Mode like iTerm's Cmd+Shift+C (Alt+Shift+C on Linux).
+-- Clear any old search pattern so copy mode does not reopen the last search
+table.insert(config.keys, { key = 'C', mods = mod .. '|SHIFT',
+  action = act.Multiple { act.ActivateCopyMode, act.CopyMode 'ClearPattern' } })
+-- Cmd+C copies the selection without the margin (see copy_without_margin)
+table.insert(config.keys, { key = 'c', mods = mod, action = wezterm.action_callback(copy_without_margin) })
+-- Cmd++ zoom in on the Finnish layout (default is Cmd+=, a US-layout key)
+table.insert(config.keys, { key = '+', mods = mod, action = act.IncreaseFontSize })
+-- Ctrl+- sends Ctrl+_ to the app (nano: Go To Line) instead of shrinking the
+-- font; Cmd+- still shrinks it
+table.insert(config.keys, { key = '-', mods = 'CTRL', action = act.SendString '\x1f' })
+
+-- On Linux, give Alt the rest of the Cmd shortcuts macOS has by default
+if not is_mac then
+  for _, k in ipairs {
+    { key = 'v', action = act.PasteFrom 'Clipboard' },
+    { key = 't', action = act.SpawnTab 'CurrentPaneDomain' },
+    { key = 'w', action = act.CloseCurrentTab { confirm = true } },
+    { key = 'n', action = act.SpawnWindow },
+    { key = 'f', action = act.Search 'CurrentSelectionOrEmptyString' },
+    { key = 'k', action = act.ClearScrollback 'ScrollbackAndViewport' },
+    { key = '-', action = act.DecreaseFontSize },
+    { key = '0', action = act.ResetFontSize },
+  } do
+    k.mods = 'ALT'
+    table.insert(config.keys, k)
+  end
 end
 
 -- In copy mode, Cmd+Left/Right jump to start/end of the line (instead of
@@ -223,10 +253,14 @@ config.key_tables = { copy_mode = copy_mode, search_mode = search_mode }
 -- text without the margin); hold Shift to select in tmux/vim.
 config.mouse_bindings = {
   -- Cmd+click opens the link under the mouse (also in apps that grab the mouse)
-  { event = { Down = { streak = 1, button = 'Left' } }, mods = 'CMD', mouse_reporting = true,
+  { event = { Down = { streak = 1, button = 'Left' } }, mods = mod, mouse_reporting = true,
     action = act.Nop },
-  { event = { Up = { streak = 1, button = 'Left' } }, mods = 'CMD', mouse_reporting = true,
+  { event = { Up = { streak = 1, button = 'Left' } }, mods = mod, mouse_reporting = true,
     action = act.OpenLinkAtMouseCursor },
+  -- Elsewhere Alt+drag is block selection on Linux, so Alt+click opens the link
+  -- only when nothing was dragged (macOS does this for Cmd+click by default)
+  { event = { Up = { streak = 1, button = 'Left' } }, mods = mod,
+    action = act.CompleteSelectionOrOpenLinkAtMouseCursor 'ClipboardAndPrimarySelection' },
 }
 
 config.hyperlink_rules = wezterm.default_hyperlink_rules()
