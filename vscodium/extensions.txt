@@ -1,0 +1,8 @@
+charliermarsh.ruff
+detachhead.basedpyright
+llvm-vs-code-extensions.vscode-clangd
+ms-python.debugpy
+ms-python.mypy-type-checker
+ms-python.python
+ms-python.vscode-python-envs
+tamasfe.even-better-toml

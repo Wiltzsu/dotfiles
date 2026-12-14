@@ -1,12 +1,29 @@
 # dotfiles
 
-My WezTerm config for macOS and Linux.
+My WezTerm and VSCodium config for macOS and Linux.
 
 ## Install
 
 ```sh
 git clone git@github.com:Wiltzsu/dotfiles.git ~/dotfiles
 ln -s ~/dotfiles/.wezterm.lua ~/.wezterm.lua
+```
+
+### VSCodium (Linux)
+
+Install VSCodium from the distro package, not Flatpak (Flatpak keeps its config
+under `~/.var/app/`). Then link the config and install the extensions:
+
+```sh
+ln -sf ~/dotfiles/vscodium/keybindings.json ~/.config/VSCodium/User/keybindings.json
+ln -sf ~/dotfiles/vscodium/settings.json    ~/.config/VSCodium/User/settings.json
+xargs -n1 codium --install-extension < ~/dotfiles/vscodium/extensions.txt
+```
+
+After adding an extension, refresh the list:
+
+```sh
+codium --list-extensions > ~/dotfiles/vscodium/extensions.txt
 ```
 
 ## Local settings
