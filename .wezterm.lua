@@ -225,11 +225,6 @@ local five = function(dir)
 end
 table.insert(copy_mode, { key = 'DownArrow', mods = 'SHIFT', action = five 'MoveDown' })
 table.insert(copy_mode, { key = 'UpArrow', mods = 'SHIFT', action = five 'MoveUp' })
--- Option+Up/Down move half a page (same as Ctrl+U/D); Ctrl on Linux, where
--- Alt+Up/Down is taken by the scrollback jump below
-local half = is_mac and 'OPT' or 'CTRL'
-table.insert(copy_mode, { key = 'UpArrow', mods = half, action = act.CopyMode { MoveByPage = -0.5 } })
-table.insert(copy_mode, { key = 'DownArrow', mods = half, action = act.CopyMode { MoveByPage = 0.5 } })
 -- Cmd+Up/Down jump to the top/bottom of the scrollback (Alt on Linux)
 table.insert(copy_mode, { key = 'UpArrow', mods = mod, action = act.CopyMode 'MoveToScrollbackTop' })
 table.insert(copy_mode, { key = 'DownArrow', mods = mod, action = act.CopyMode 'MoveToScrollbackBottom' })
