@@ -26,7 +26,7 @@ config.freetype_render_target = 'HorizontalLcd'
 -- desktop setting via the XDG portal; defaults to light if it can't be read)
 local dark = wezterm.gui.get_appearance():find('Dark') ~= nil
 
--- Same colors as the iTerm Default profile
+-- Based on the iTerm Default profile
 local light_colors = {
   background = '#fafafa',
   foreground = '#000000',
@@ -36,9 +36,9 @@ local light_colors = {
   selection_bg = '#b4d5fe',
   -- Selected text keeps its own color (paths, prompt) instead of turning black
   selection_fg = 'none',
-  ansi = { '#14191e', '#b43c2a', '#00c200', '#8a6000', '#2744c7', '#c040be', '#0069a8', '#8a8a8a' },
-  -- White, bright white, yellows and cyans darkened so they stay readable on the light background
-  brights = { '#686868', '#dd7975', '#58e790', '#9a6b00', '#a7abf2', '#e17ee1', '#0a6fb0', '#6e6e6e' },
+  ansi = { '#14191e', '#b43c2a', '#107c10', '#8a6000', '#2744c7', '#c040be', '#0069a8', '#8a8a8a' },
+  -- Darker than the iTerm originals so they stay readable on the light background
+  brights = { '#686868', '#c2413b', '#15803d', '#9a6b00', '#4f5bd5', '#b03ab0', '#0a6fb0', '#6e6e6e' },
 }
 
 if dark then
