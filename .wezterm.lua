@@ -73,6 +73,15 @@ config.window_frame = {
   font_size = 12.0,
   active_titlebar_bg = term_bg,
   inactive_titlebar_bg = term_bg,
+  -- Title text and window buttons on Linux (WezTerm draws the title bar
+  -- itself on Wayland): the defaults are near-white, unreadable on the light
+  -- background
+  active_titlebar_fg = dark and '#c0caf5' or '#1c1917',
+  inactive_titlebar_fg = dark and '#787c99' or '#737373',
+  button_fg = dark and '#a9b1d6' or '#525252',
+  button_bg = term_bg,
+  button_hover_fg = dark and '#c0caf5' or '#1c1917',
+  button_hover_bg = dark and '#292e42' or '#e5e5e5',
 }
 config.colors.tab_bar = {
   inactive_tab_edge = term_bg,
