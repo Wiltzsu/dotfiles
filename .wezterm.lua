@@ -299,6 +299,9 @@ config.quick_select_patterns = {
   -- Bare domains like example.fi or www.example.com
   [[\b(?:[a-z0-9-]+\.)+(?:fi|com|net|org|io|dev|app|social|eu|se)\b]],
 }
+-- Cmd+Shift+S opens quick select too (Alt+Shift+S on Linux); Cmd+Shift+Space
+-- is taken by 1Password Quick Access
+table.insert(config.keys, { key = 'S', mods = mod .. '|SHIFT', action = act.QuickSelect })
 
 -- Machine-specific settings (e.g. work link rules) live in ~/.wezterm.local.lua,
 -- outside this repo. It returns a function that gets the config.
