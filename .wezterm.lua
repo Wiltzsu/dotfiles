@@ -296,6 +296,8 @@ table.insert(config.hyperlink_rules, {
 config.quick_select_patterns = {
   [[\bCVE-\d{4}-\d+\b]],
   [[\bUSN-\d+-\d+\b]],
+  -- Bare domains like example.fi or www.example.com
+  [[\b(?:[a-z0-9-]+\.)+(?:fi|com|net|org|io|dev|app|social|eu|se)\b]],
 }
 
 -- Machine-specific settings (e.g. work link rules) live in ~/.wezterm.local.lua,
