@@ -19,6 +19,11 @@ config.font = wezterm.font_with_fallback {
 }
 config.font_size = 12.0
 
+-- Blinking bar cursor that switches on/off sharply (the default fades)
+config.default_cursor_style = 'BlinkingBar'
+config.cursor_blink_ease_in = 'Constant'
+config.cursor_blink_ease_out = 'Constant'
+
 -- Crisper text on non-Retina screens: subpixel rendering, like iTerm's sharp look
 config.freetype_render_target = 'HorizontalLcd'
 
@@ -110,6 +115,15 @@ wezterm.on('format-tab-title', function(tab, _, _, _, _, max_width)
       { Foreground = { Color = idle_color } },
       { Text = '●' },
       'ResetAttributes',
+      { Text = ' ' .. tail },
+    }
+  end
+  -- SSH to anything but a staging host is treated as production: red tab,
+  -- brighter when it is the active one
+  if host and not host:find('staging') then
+    return {
+      { Background = { Color = tab.is_active and '#b91c1c' or '#5c1a1a' } },
+      { Foreground = { Color = '#ffffff' } },
       { Text = ' ' .. tail },
     }
   end
@@ -271,6 +285,18 @@ config.mouse_bindings = {
 }
 
 config.hyperlink_rules = wezterm.default_hyperlink_rules()
+-- Cmd+click on a CVE ID opens its Ubuntu security page
+table.insert(config.hyperlink_rules, {
+  regex = [[\bCVE-\d{4}-\d+\b]],
+  format = 'https://ubuntu.com/security/$0',
+})
+
+-- Quick select (Ctrl+Shift+Space) also labels CVE and USN IDs, on top of the
+-- built-in patterns (URLs, paths, git hashes, IPs, numbers)
+config.quick_select_patterns = {
+  [[\bCVE-\d{4}-\d+\b]],
+  [[\bUSN-\d+-\d+\b]],
+}
 
 -- Machine-specific settings (e.g. work link rules) live in ~/.wezterm.local.lua,
 -- outside this repo. It returns a function that gets the config.
