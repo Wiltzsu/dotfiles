@@ -64,6 +64,12 @@ config.colors.quick_select_label_fg = { Color = '#000000' }
 config.colors.quick_select_match_bg = { Color = dark and '#3d59a1' or '#bfdbfe' }
 config.colors.quick_select_match_fg = { Color = dark and '#ffffff' or '#000000' }
 
+-- Active tab: dark navy with white bold text, so it stands out from the grey
+-- inactive tabs (production SSH tabs stay red, see format-tab-title)
+config.colors.tab_bar = {
+  active_tab = { bg_color = '#1e3a8a', fg_color = '#ffffff', intensity = 'Bold' },
+}
+
 -- Tab bar: same font as the terminal (instead of the default Roboto), and
 -- wider tabs so longer titles fit
 config.window_frame = {
@@ -121,7 +127,8 @@ wezterm.on('format-tab-title', function(tab, _, _, _, _, max_width)
   if rest then
     return {
       { Text = ' ' },
-      { Foreground = { Color = idle_color } },
+      -- Lighter green on the blue active tab, where the normal one fades
+      { Foreground = { Color = tab.is_active and '#86efac' or idle_color } },
       { Text = '●' },
       'ResetAttributes',
       { Text = ' ' .. tail },
