@@ -64,11 +64,20 @@ config.colors.quick_select_label_fg = { Color = '#000000' }
 config.colors.quick_select_match_bg = { Color = dark and '#3d59a1' or '#bfdbfe' }
 config.colors.quick_select_match_fg = { Color = dark and '#ffffff' or '#000000' }
 
--- Tab bar: same font as the terminal (instead of the default Roboto), and
--- wider tabs so longer titles fit
+-- Tab bar: same font as the terminal (instead of the default Roboto), wider
+-- tabs so longer titles fit, and the strip behind the tabs in the terminal
+-- background instead of grey
+local term_bg = dark and '#1a1b26' or light_colors.background
 config.window_frame = {
   font = wezterm.font { family = 'JetBrains Mono', weight = 'Bold' },
   font_size = 12.0,
+  active_titlebar_bg = term_bg,
+  inactive_titlebar_bg = term_bg,
+}
+config.colors.tab_bar = {
+  inactive_tab_edge = term_bg,
+  new_tab = { bg_color = term_bg, fg_color = dark and '#a9b1d6' or '#525252' },
+  new_tab_hover = { bg_color = dark and '#292e42' or '#e5e5e5', fg_color = dark and '#c0caf5' or '#1c1917' },
 }
 config.tab_max_width = 40
 
