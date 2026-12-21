@@ -55,6 +55,15 @@ else
   config.bold_brightens_ansi_colors = 'No'
 end
 
+-- Quick select (Cmd+Shift+S): matches get a soft highlight and their letter
+-- a bright yellow box with black text, readable on both themes (the defaults
+-- put dark text on a dark background)
+config.colors = config.colors or {}
+config.colors.quick_select_label_bg = { Color = '#facc15' }
+config.colors.quick_select_label_fg = { Color = '#000000' }
+config.colors.quick_select_match_bg = { Color = dark and '#3d59a1' or '#bfdbfe' }
+config.colors.quick_select_match_fg = { Color = dark and '#ffffff' or '#000000' }
+
 -- Tab bar: same font as the terminal (instead of the default Roboto), and
 -- wider tabs so longer titles fit
 config.window_frame = {
