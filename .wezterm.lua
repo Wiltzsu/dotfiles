@@ -64,12 +64,6 @@ config.colors.quick_select_label_fg = { Color = '#000000' }
 config.colors.quick_select_match_bg = { Color = dark and '#3d59a1' or '#bfdbfe' }
 config.colors.quick_select_match_fg = { Color = dark and '#ffffff' or '#000000' }
 
--- Active tab: dark navy with white bold text, so it stands out from the grey
--- inactive tabs (production SSH tabs stay red, see format-tab-title)
-config.colors.tab_bar = {
-  active_tab = { bg_color = '#1e3a8a', fg_color = '#ffffff', intensity = 'Bold' },
-}
-
 -- Tab bar: same font as the terminal (instead of the default Roboto), and
 -- wider tabs so longer titles fit
 config.window_frame = {
@@ -106,7 +100,16 @@ local tab_min_width = 20
 -- even if the remote shell never sets a title; otherwise the normal title
 -- Claude Code marks an idle session (waiting for input) with "✳", which macOS
 -- draws as a green emoji; show a green ball instead
-local idle_color = dark and '#9ece6a' or '#16a34a'
+
+-- True when the pane runs Claude Code. The executable is a versioned file
+-- (e.g. versions/2.1.353), so check the command as typed (argv[1]) too.
+local function is_claude(pane_id)
+  local pane = wezterm.mux.get_pane(pane_id)
+  local info = pane and pane:get_foreground_process_info()
+  if not info then return false end
+  local cmd = info.argv and info.argv[1] or ''
+  return info.name == 'claude' or cmd:match('[^/]*$') == 'claude'
+end
 
 wezterm.on('format-tab-title', function(tab, _, _, _, _, max_width)
   local host = ssh_host(tab.active_pane.pane_id)
@@ -124,26 +127,40 @@ wezterm.on('format-tab-title', function(tab, _, _, _, _, max_width)
   local text = ' ' .. prefix .. title .. ' '
   local pad = tab_min_width - wezterm.column_width(text)
   local tail = title .. ' ' .. (pad > 0 and string.rep(' ', pad) or '')
-  if rest then
-    return {
-      { Text = ' ' },
-      -- Lighter green on the blue active tab, where the normal one fades
-      { Foreground = { Color = tab.is_active and '#86efac' or idle_color } },
-      { Text = '●' },
-      'ResetAttributes',
-      { Text = ' ' .. tail },
-    }
-  end
-  -- SSH to anything but a staging host is treated as production: red tab,
-  -- brighter when it is the active one
+
+  -- Tab colors. One rule for every kind of tab: inactive tabs are a pale
+  -- color, the active tab a darker shade of the same color with bold text.
+  -- Production SSH = red, staging SSH = yellow, Claude Code = orange, local
+  -- shell = grey.
+  local colors
   if host and not host:find('staging') then
-    return {
-      { Background = { Color = tab.is_active and '#b91c1c' or '#5c1a1a' } },
-      { Foreground = { Color = '#ffffff' } },
-      { Text = ' ' .. tail },
-    }
+    colors = { '#b91c1c', '#ffffff', '#fecaca' }
+  elseif host then
+    colors = { '#facc15', '#1c1917', '#fef08a' }
+  elseif is_claude(tab.active_pane.pane_id) then
+    colors = { '#fb923c', '#1c1917', '#fed7aa' }
+  else
+    colors = { '#525252', '#ffffff', '#d4d4d4' }
   end
-  return ' ' .. tail
+  local bg = tab.is_active and colors[1] or colors[3]
+  local fg = tab.is_active and colors[2] or '#1c1917'
+  -- Green ball for a waiting Claude Code: light on white-text tabs, dark on
+  -- dark-text tabs, so it shows on every background
+  local ball = fg == '#ffffff' and '#86efac' or '#15803d'
+
+  local out = {
+    { Background = { Color = bg } },
+    { Foreground = { Color = fg } },
+    { Attribute = { Intensity = tab.is_active and 'Bold' or 'Normal' } },
+  }
+  if rest then
+    table.insert(out, { Text = ' ' })
+    table.insert(out, { Foreground = { Color = ball } })
+    table.insert(out, { Text = '●' })
+    table.insert(out, { Foreground = { Color = fg } })
+  end
+  table.insert(out, { Text = ' ' .. tail })
+  return out
 end)
 
 -- Window title: same as WezTerm's default ("[3/4] title" with several tabs),
