@@ -90,13 +90,35 @@ config.colors.tab_bar = {
 }
 config.tab_max_width = 40
 
+-- Path of a pane's foreground program. Cheap, unlike process_info below.
+local function process_name(pane_id)
+  local pane = wezterm.mux.get_pane(pane_id)
+  return pane and pane:get_foreground_process_name() or ''
+end
+
+-- Full foreground process info (with arguments), cached for about 5 seconds.
+-- The lookup reads all of /proc on the thread that also handles typing, and
+-- tab titles are redrawn often (Claude Code animates its title), so calling it
+-- on every redraw makes typing lag. Only used for ssh tabs.
+local process_cache = {}
+local function process_info(pane_id)
+  local now = os.time()
+  local entry = process_cache[pane_id]
+  if not entry or now - entry.time >= 5 then
+    local pane = wezterm.mux.get_pane(pane_id)
+    entry = { time = now, info = pane and pane:get_foreground_process_info() }
+    process_cache[pane_id] = entry
+  end
+  return entry.info
+end
+
 -- Host an ssh command connects to, from its arguments (skips options and
 -- their values, drops user@). Nil if the process is not ssh.
 local ssh_opts_with_value = 'BbcDEeFIiJLlmOoPpQRSWw'
 local function ssh_host(pane_id)
-  local pane = wezterm.mux.get_pane(pane_id)
-  local info = pane and pane:get_foreground_process_info()
-  if not info or not info.name:find('^ssh$') then return nil end
+  if process_name(pane_id):match('[^/]*$') ~= 'ssh' then return nil end
+  local info = process_info(pane_id)
+  if not info or info.name ~= 'ssh' then return nil end
   local i = 2
   while i <= #info.argv do
     local arg = info.argv[i]
@@ -120,13 +142,10 @@ local tab_min_width = 20
 -- draws as a green emoji; show a green ball instead
 
 -- True when the pane runs Claude Code. The executable is a versioned file
--- (e.g. versions/2.1.353), so check the command as typed (argv[1]) too.
+-- (e.g. claude/versions/2.1.353), so check the folder too.
 local function is_claude(pane_id)
-  local pane = wezterm.mux.get_pane(pane_id)
-  local info = pane and pane:get_foreground_process_info()
-  if not info then return false end
-  local cmd = info.argv and info.argv[1] or ''
-  return info.name == 'claude' or cmd:match('[^/]*$') == 'claude'
+  local name = process_name(pane_id)
+  return name:match('[^/]*$') == 'claude' or name:find('/claude/versions/', 1, true) ~= nil
 end
 
 wezterm.on('format-tab-title', function(tab, _, _, _, _, max_width)
