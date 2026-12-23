@@ -59,6 +59,9 @@ end
 -- a bright yellow box with black text, readable on both themes (the defaults
 -- put dark text on a dark background)
 config.colors = config.colors or {}
+-- Slightly lighter than Tokyo Night's #c0caf5, so Claude Code's lavender
+-- commands stand out from normal text
+if dark then config.colors.foreground = '#d5dcf9' end
 config.colors.quick_select_label_bg = { Color = '#facc15' }
 config.colors.quick_select_label_fg = { Color = '#000000' }
 config.colors.quick_select_match_bg = { Color = dark and '#3d59a1' or '#bfdbfe' }
