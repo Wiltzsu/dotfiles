@@ -170,10 +170,12 @@ wezterm.on('format-tab-title', function(tab, _, _, _, _, max_width)
 
   -- Tab colors. One rule for every kind of tab: inactive tabs are a pale
   -- color, the active tab a darker shade of the same color with bold text.
-  -- Production SSH = red, staging SSH = yellow, Claude Code = orange, local
-  -- shell = grey.
+  -- Bastion SSH = purple, production SSH = red, staging SSH = yellow, Claude
+  -- Code = orange, local shell = grey.
   local colors
-  if host and not host:find('staging') then
+  if host and host:find('bastion') then
+    colors = { '#7e22ce', '#ffffff', '#e9d5ff' }
+  elseif host and not host:find('staging') then
     colors = { '#b91c1c', '#ffffff', '#fecaca' }
   elseif host then
     colors = { '#facc15', '#1c1917', '#fef08a' }
