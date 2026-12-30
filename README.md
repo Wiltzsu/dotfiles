@@ -26,6 +26,19 @@ After adding an extension, refresh the list:
 codium --list-extensions > ~/dotfiles/vscodium/extensions.txt
 ```
 
+### VSCodium (macOS)
+
+Back up the current settings if there are any, then link the shared file:
+
+```sh
+cd ~/Library/Application\ Support/VSCodium/User
+[ -e settings.json ] && mv settings.json settings.json.bak
+ln -s ~/dotfiles/vscodium/settings.json settings.json
+```
+
+Leave `keybindings.json` unlinked. Its Alt shortcuts are for Linux and would override
+Option+Left/Right, which jumps between words on macOS.
+
 ## Local settings
 
 Machine-specific settings go in `~/.wezterm.local.lua`, which is not in this repo.
