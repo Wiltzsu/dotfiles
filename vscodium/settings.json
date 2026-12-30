@@ -1,22 +1,11 @@
 {
     "window.customMenuBarAltFocus": false,
     "window.enableMenuBarMnemonics": false,
-    "workbench.editor.showTabs": "multiple",
-    "workbench.layoutControl.enabled": false,
-    "workbench.editor.editorActionsLocation": "hidden",
-    "workbench.browser.showInTitleBar": false,
-    "security.workspace.trust.enabled": false,
     "workbench.colorTheme": "Light Modern",
     "window.autoDetectColorScheme": true,
     "workbench.preferredLightColorTheme": "Light Modern",
     "workbench.preferredDarkColorTheme": "Dark Modern",
-    "workbench.iconTheme": null,
-    "terminal.integrated.stickyScroll.enabled": false,
-    "workbench.tree.enableStickyScroll": false,
     "editor.minimap.enabled": false,
-    "files.autoSave": "afterDelay",
-    "files.insertFinalNewline": true,
-    "editor.glyphMargin": false,
     "python.languageServer": "None",
     "[python]": {
         "editor.defaultFormatter": "charliermarsh.ruff",
@@ -33,5 +22,5 @@
     "basedpyright.analysis.inlayHints.functionReturnTypes": false,
     "basedpyright.analysis.inlayHints.genericTypes": false,
     "window.menuBarVisibility": "compact",
-    "workbench.activityBar.location": "hidden"
+    "claudeCode.preferredLocation": "panel"
 }
