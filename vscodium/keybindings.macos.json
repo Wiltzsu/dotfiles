@@ -2,6 +2,7 @@
   {
     "key": "cmd+j",
     "command": "editor.action.showHover",
+    "args": { "focus": "autoFocusImmediately" },
     "when": "editorTextFocus && editorHasHoverProvider"
   },
   {
