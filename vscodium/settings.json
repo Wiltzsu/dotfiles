@@ -6,6 +6,8 @@
     "workbench.preferredLightColorTheme": "Light Modern",
     "workbench.preferredDarkColorTheme": "Dark Modern",
     "editor.minimap.enabled": false,
+    "files.autoSave": "afterDelay",
+    "security.workspace.trust.enabled": true,
     "python.languageServer": "None",
     "[python]": {
         "editor.defaultFormatter": "charliermarsh.ruff",
