@@ -1,0 +1,12 @@
+[
+  {
+    "key": "cmd+j",
+    "command": "editor.action.showHover",
+    "when": "editorTextFocus && editorHasHoverProvider"
+  },
+  {
+    "key": "cmd+k",
+    "command": "editor.action.revealDefinition",
+    "when": "editorTextFocus && editorHasDefinitionProvider"
+  }
+]

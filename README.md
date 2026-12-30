@@ -28,15 +28,17 @@ codium --list-extensions > ~/dotfiles/vscodium/extensions.txt
 
 ### VSCodium (macOS)
 
-Back up the current settings if there are any, then link the shared file:
+Back up the current settings if there are any, then link the shared settings and the macOS shortcuts:
 
 ```sh
 cd ~/Library/Application\ Support/VSCodium/User
 [ -e settings.json ] && mv settings.json settings.json.bak
+[ -e keybindings.json ] && mv keybindings.json keybindings.json.bak
 ln -s ~/dotfiles/vscodium/settings.json settings.json
+ln -s ~/dotfiles/vscodium/keybindings.macos.json keybindings.json
 ```
 
-Leave `keybindings.json` unlinked. Its Alt shortcuts are for Linux and would override
+Don't link the Linux `keybindings.json`. Its Alt shortcuts would override
 Option+Left/Right, which jumps between words on macOS.
 
 ## Local settings
